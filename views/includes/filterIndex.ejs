@@ -1,0 +1,76 @@
+<% if (listings.length > 0) { %>
+  <% for (listing of listings) { %>
+    <div class="col mb-4">
+      <div class="card listing-card">
+        <div class="position-relative">
+          <button 
+            class="wishlist-btn position-absolute top-0 end-0 m-2 border-0 bg-transparent" 
+            data-hotel-id="<%= listing._id %>">
+            <i class="fa <%= wishlist.includes(listing._id.toString()) ? 'fa-solid fa-heart text-danger' : 'fa-regular fa-heart' %>"></i>
+          </button>
+
+          <a href="/listings/<%= listing._id %>" class="listing-link text-decoration-none">
+            <div id="carousel-<%= listing._id %>" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000" data-bs-touch="true">
+              
+              <% if (listing.Images.length > 1) { %>
+              <div class="custom-carousel-indicators d-flex justify-content-center position-absolute bottom-0 start-50 translate-middle-x mb-2">
+                <% for (let i = 0; i < Math.min(5, listing.Images.length); i++) { %>
+                  <button type="button"
+                    data-bs-target="#carousel-<%= listing._id %>"
+                    data-bs-slide-to="<%= i %>"
+                    class="indicator-bar <%= i === 0 ? 'active' : '' %>"
+                    aria-current="<%= i === 0 ? 'true' : 'false' %>"
+                    aria-label="Slide <%= i + 1 %>">
+                  </button>
+                <% } %>
+              </div>
+              <% } %>
+
+              <div class="carousel-inner">
+                <% for (let i = 0; i < Math.min(5, listing.Images.length); i++) { %>
+                  <div class="carousel-item <%= i === 0 ? 'active' : '' %>">
+                    <img src="<%= listing.Images[i].url %>" class="d-block w-100" alt="Hotel Image <%= i+1 %>" style="height: 180px; object-fit: cover;">
+                  </div>
+                <% } %>
+              </div>
+
+              <% if (listing.Images.length > 1) { %>
+                <button class="carousel-control-prev" type="button" data-bs-target="#carousel-<%= listing._id %>" data-bs-slide="prev">
+                  <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#carousel-<%= listing._id %>" data-bs-slide="next">
+                  <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                </button>
+              <% } %>
+            </div>
+          </a>
+        </div>
+
+        <div class="card-body">
+          <h5 class="card-title"><%= listing.Title %></h5>
+          <p class="card-text clamp-2"><%= listing.Description %></p>
+          <p class="card-text fw-semibold d-flex justify-content-between align-items-center">
+            <span>
+              <%= formatINR(listing.Price) %>/Night
+              <i class="tax-info"> &nbsp; +18% GST</i>
+            </span>
+
+            <% if (listing.totalRatings > 0) { %>
+              <span class="rating-box">
+                <i class="fa fa-star"></i> <%= listing.avgRating.toFixed(1) %>
+              </span>
+            <% } else { %>
+              <span class="rating-box no-rating">--</span>
+            <% } %>
+          </p>
+        </div>
+      </div>
+    </div>
+  <% } %>
+<% } else { %>
+  <div class="text-center mt-5 col-12">
+    <div class="alert alert-warning d-inline-block px-4 py-3" role="alert">
+      No hotels found matching your filters.
+    </div>
+  </div>
+<% } %>

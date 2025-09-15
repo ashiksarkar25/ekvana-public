@@ -1,0 +1,55 @@
+<% layout("/layouts/boilarplate") %>
+
+<style>
+  .auth-card {
+    background-color: #fff;
+    border: 1px solid black;
+    border-radius: 1rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+    max-width: 450px;
+    margin: 2rem auto;
+  }
+
+  @media (max-width: 576px) {
+    .auth-card {
+      padding: 1.5rem 1rem;
+    }
+  }
+</style>
+
+<div class="auth-card">
+  <h2 class="text-center mb-4">Sign Up on Ekvana</h2>
+
+  <form action="/signup" method="post" novalidate class="needs-validation">
+    <div class="mb-3">
+      <label for="name" class="form-label">Full Name</label>
+      <input type="text" class="form-control" name="name" id="name" placeholder="Write Your Name" required>
+      <div class="invalid-feedback">Please Write Your Name</div>
+      <div class="valid-feedback">Looks Good</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="username" class="form-label">Username</label>
+      <input type="text" class="form-control" name="username" id="username" placeholder="Set a username" required>
+      <div class="invalid-feedback">Please Write a username</div>
+      <div class="valid-feedback">Looks Good</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="email" class="form-label">Email</label>
+      <input type="email" class="form-control" name="email" id="email" placeholder="Add Email" required>
+      <div class="invalid-feedback">Please Write your Email</div>
+      <div class="valid-feedback">Looks Good</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="password" class="form-label">Password</label>
+      <input type="password" class="form-control" name="password" id="password" placeholder="Enter Password" required>
+      <div class="invalid-feedback">Enter Password</div>
+      <div class="valid-feedback">Looks Good</div>
+    </div>
+
+    <button class="btn btn-success w-100">Sign Up</button>
+  </form>
+</div>

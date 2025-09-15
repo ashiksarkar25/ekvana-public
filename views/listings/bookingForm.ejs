@@ -1,0 +1,309 @@
+<style>
+  .booking-section {
+    background: #fff7f3;
+    border: 1px solid #ffd1c4;
+    border-radius: 16px;
+    padding: 25px;
+    margin: 40px auto;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    max-width: 500px;
+  }
+
+  .booking-section h4 {
+    color: #fe424d;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .booking-section label {
+    font-weight: 600;
+    color: #333;
+    margin-top: 10px;
+  }
+
+  .check-input {
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    padding: 10px;
+    margin-bottom: 5px;
+  }
+
+  .is-invalid {
+    border-color: #dc3545;
+  }
+
+  .invalid-feedback {
+    display: none;
+    color: #dc3545;
+    font-size: 0.875em;
+    margin-bottom: 10px;
+  }
+
+  .show-error {
+    display: block;
+  }
+
+  .book-btn {
+    background-color: #fe424d;
+    color: white;
+    transition: all 0.3s ease;
+    padding: 10px 20px;
+    font-weight: 500;
+    width: 100%;
+    border-radius: 8px;
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .book-btn:hover {
+    background-color: white;
+    color: #28a745 !important;
+    border: 2px solid #28a745;
+  }
+
+  /* Spinner Styles */
+.spinner {
+  display: none;
+  margin-left: 8px;
+}
+
+.spinner svg {
+  animation: rotate 1s linear infinite;
+}
+
+.spinner svg circle {
+  stroke: #000000; /* White stroke when background is red */
+  stroke-dashoffset: 0;
+  animation: dash 1.5s ease-in-out infinite;
+}
+
+/* When the button is in "added" state, make spinner green */
+.book-btn.added .spinner svg circle {
+  stroke: #28a745;
+}
+
+@keyframes rotate {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dash {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dashoffset: 60;
+    transform: rotate(45deg);
+  }
+  100% {
+    stroke-dashoffset: 0;
+    transform: rotate(360deg);
+  }
+}
+
+/* Mobile view */
+@media (max-width: 576px) {
+  .booking-section {
+    padding: 15px;     /* reduce padding */
+    margin: 20px auto; /* reduce vertical spacing */
+    max-width: 100%;   /* full width on mobile */
+    border-radius: 10px; /* softer corners for mobile */
+  }
+
+  .booking-section h4 {
+    font-size: 1.1rem; /* smaller heading */
+    margin-bottom: 12px;
+  }
+
+  .check-input {
+    padding: 8px; /* smaller inputs */
+    font-size: 0.9rem;
+  }
+
+  .book-btn {
+    padding: 8px 16px; /* reduce button size */
+    font-size: 0.95rem;
+    margin-top: 10px;
+  }
+}
+
+</style>
+
+<div class="booking-section">
+  <h4>Check Availability</h4>
+
+  <form class="bookingForm" action="/cart/add/<%= listing._id %>" method="POST" novalidate>
+    <input type="hidden" name="hotelId" value="<%= listing._id %>">
+    <input type="hidden" name="title" value="<%= listing.Title %>">
+
+    <div class="row">
+      <div class="col-6">
+        <label for="checkin">Check-in:</label>
+        <input type="text" id="checkin" name="startDate" class="form-control check-input" required>
+        <div class="invalid-feedback">Please select a check-in date.</div>
+      </div>
+      <div class="col-6">
+        <label for="checkout">Check-out:</label>
+        <input type="text" id="checkout" name="endDate" class="form-control check-input" required>
+        <div class="invalid-feedback">Please select a check-out date.</div>
+      </div>
+    </div>
+
+    <div class="row mt-2">
+      <div class="col-6">
+        <label for="guests">Guests:</label>
+        <input type="number" id="guests" name="guests" min="1" max="10" value="1" required class="form-control check-input">
+      </div>
+      <div class="col-6">
+        <label for="rooms">Rooms:</label>
+        <select id="rooms" name="rooms" class="form-control check-input" required>
+          <option value="1">1</option>
+        </select>
+      </div>
+    </div>
+
+    <% if (currentUser) { %>
+    <button type="submit" class="btn book-btn">
+      <span class="btn-text">Add to Cart</span>
+      <span class="spinner" style="display:none; margin-left: 8px;">
+        <svg width="16" height="16" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="25" cy="25" r="20" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="90 150" />
+        </svg>
+      </span>
+    </button>
+    <% } else { %>
+    <!-- Not logged in -->
+    <div class="alert alert-warning mt-2 text-center">
+      <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#loginModal">
+        Login to check
+      </button>
+    </div>
+  <% } %>
+  </form>
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    console.log("Booking page script loaded");
+
+    const forms = document.querySelectorAll(".bookingForm");
+
+    for (const form of forms) {
+      const checkinInput = form.querySelector("#checkin");
+      const checkoutInput = form.querySelector("#checkout");
+      const guestsInput = form.querySelector("#guests");
+      const roomsSelect = form.querySelector("#rooms");
+
+      let checkinPicker = flatpickr(checkinInput, {
+        dateFormat: "Y-m-d",
+        minDate: "today",
+        onChange: (selectedDates) => {
+          if (selectedDates.length > 0) {
+            const minCheckout = new Date(selectedDates[0]);
+            minCheckout.setDate(minCheckout.getDate() + 1);
+            checkoutPicker.set("minDate", minCheckout);
+            checkoutPicker.setDate(minCheckout);
+          }
+        }
+      });
+
+      let checkoutPicker = flatpickr(checkoutInput, {
+        dateFormat: "Y-m-d",
+        minDate: "today"
+      });
+
+      function updateRoomsDropdown(guestCount) {
+        const minRooms = Math.ceil(guestCount / 2);
+        roomsSelect.innerHTML = "";
+        for (let i = minRooms; i <= guestCount; i++) {
+          const option = document.createElement("option");
+          option.value = i;
+          option.textContent = i;
+          roomsSelect.appendChild(option);
+        }
+      }
+
+      //Cap guests between 1 and 10
+      guestsInput.addEventListener("input", () => {
+        let guests = parseInt(guestsInput.value, 10) || 1;
+
+        if (guests > 10) {
+          guests = 10;
+          guestsInput.value = 10;
+        } else if (guests < 1) {
+          guests = 1;
+          guestsInput.value = 1;
+        }
+
+        updateRoomsDropdown(guests);
+      });
+
+      // Initial load
+      updateRoomsDropdown(parseInt(guestsInput.value) || 1);
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        let valid = true;
+        [checkinInput, checkoutInput].forEach(input => {
+          if (!input.value) {
+            input.classList.add("is-invalid");
+            valid = false;
+          } else {
+            input.classList.remove("is-invalid");
+          }
+        });
+        if (!valid) return;
+
+        const submitBtn = form.querySelector("button[type='submit']");
+        const btnText = submitBtn.querySelector(".btn-text");
+        const spinner = submitBtn.querySelector(".spinner");
+
+        btnText.style.display = "none";
+        spinner.style.display = "inline-block";
+        submitBtn.disabled = true;
+
+        const params = new URLSearchParams(new FormData(form));
+
+        try {
+          const res = await fetch(form.action, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+              "Accept": "application/json"
+            },
+            body: params.toString()
+          });
+
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || "Failed to add");
+
+          spinner.style.display = "none";
+          btnText.style.display = "inline";
+          btnText.textContent = "Successfully Added";
+          submitBtn.style.backgroundColor = "#28a745";
+          submitBtn.style.borderColor = "#28a745";
+
+        } catch (error) {
+          console.error("Error adding to cart:", error);
+          spinner.style.display = "none";
+          btnText.style.display = "inline";
+          btnText.textContent = "Add to Cart";
+          submitBtn.disabled = false;
+        }
+      });
+    }
+  });
+</script>
+
+
+
+

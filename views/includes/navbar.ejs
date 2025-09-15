@@ -1,0 +1,258 @@
+<style>
+  .profile {
+    text-align: center;
+  }
+  .cart {
+    text-align: center;
+  }
+  .timezone {
+    text-align: center;
+  }
+  .logo-gradient {
+    background: linear-gradient(40deg, #ff385c, #ffb400);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+  }
+  .dropdown-menu {
+    background-color: #f8f9fa;
+    color: #262b30;
+    border-radius: 10px;
+    border: 1px solid #dee2e6;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+  .dropdown-item i {
+    margin-right: 8px;
+    color: #666;
+  }
+  .dropdown-item:hover {
+    background-color: #f0f0f0;
+  }
+  /* Admin-specific red icon */
+  .admin-profile i {
+    color: #ff385c !important;
+  }
+  /* Username under icon */
+  .navbar .fw-semibold {
+    font-size: 0.8rem;
+    color: #333;
+    text-align: center;
+  }
+
+  /* Remove dropdown caret icon */
+.dropdown-toggle::after {
+  display: none !important;
+}
+
+/* Globe icon hover effect */
+#timezoneMenu {
+  border-radius: 50% !important;   /* ensure round shape */
+  width: 45px;                     /* fix size */
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;                      /* remove extra padding */
+}
+
+#timezoneMenu:hover {
+  background-color: #e9ecef !important; /* custom hover color */
+  border-radius: 50% !important;        /* force round hover */
+}
+
+/* Mobile specific navbar icon size */
+@media (max-width: 768px) {
+  #timezoneMenu i.fa-globe { 
+    font-size: 1.5rem !important;   /* ~18px */
+    line-height: 1; 
+  }
+   /* Keep globe button perfectly round and smaller */
+  #timezoneMenu {
+    width: 36px;
+    height: 36px;
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .timezone.me-3, .cart.me-3 { margin-right: .5rem !important; }
+
+  .cart i.fa-cart-shopping { 
+    font-size: 1.5rem !important; 
+    line-height: 1; 
+  }
+}
+
+
+</style>
+
+<nav class="navbar bg-body-light border-bottom sticky-top">
+  <div class="container-fluid d-flex justify-content-between align-items-center">
+
+    <!-- ✅ Left: Compass + Logo + tagline -->
+    <div class="d-flex align-items-center">
+      <a class="navbar-brand me-2" href="/listings">
+        <i class="fa-regular fa-compass fa-2x"></i>
+      </a>
+      <div class="d-flex flex-column align-items-start">
+        <a href="/listings" class="text-decoration-none">
+          <span class="fw-bold display-6 logo-gradient">Ekvana</span>
+        </a>
+        <small class="text-muted" style="font-size: 14px;">Smart Travel Planner</small>
+      </div>
+    </div>
+
+    <!-- ✅ Right: Globe + Cart + Register Property + Profile -->
+    <div class="d-flex align-items-center">
+
+      <!-- 🌍 Globe / Timezone Selector -->
+      <div class="timezone me-3">
+        <div class="dropdown">
+          <button class="btn btn-light dropdown-toggle rounded-circle" 
+                  type="button" id="timezoneMenu"
+                  data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-globe fa-2x"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="timezoneMenu" style="min-width: 220px;">
+
+            <!-- 🔹 Show current timezone -->
+            <li class="dropdown-header text-muted">
+              Current: <strong><%= currentUser?.timezone || "Asia/Kolkata" %></strong>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+
+            <!-- 🔹 Timezone options -->
+            <li><a class="dropdown-item <%= currentUser?.timezone === 'Asia/Kolkata' ? 'active' : '' %>" href="#" data-tz="Asia/Kolkata">🇮🇳 IST (India)</a></li>
+            <li><a class="dropdown-item <%= currentUser?.timezone === 'America/New_York' ? 'active' : '' %>" href="#" data-tz="America/New_York">🇺🇸 EST (New York)</a></li>
+            <li><a class="dropdown-item <%= currentUser?.timezone === 'Europe/London' ? 'active' : '' %>" href="#" data-tz="Europe/London">🇬🇧 GMT (London)</a></li>
+            <li><a class="dropdown-item <%= currentUser?.timezone === 'Asia/Tokyo' ? 'active' : '' %>" href="#" data-tz="Asia/Tokyo">🇯🇵 JST (Tokyo)</a></li>
+            <li><a class="dropdown-item <%= currentUser?.timezone === 'Australia/Sydney' ? 'active' : '' %>" href="#" data-tz="Australia/Sydney">🇦🇺 AEST (Sydney)</a></li>
+          </ul>
+        </div>
+      </div>
+
+
+      <!-- 🛒 Cart -->
+      <div class="cart me-3">
+        <a class="nav-link" href="/cart">
+          <i class="fa-solid fa-cart-shopping fa-2x"></i>
+        </a>
+      </div>
+
+      <!-- 🏠 Register Property (Desktop only) -->
+      <a href="/listings/new" class="btn btn-sm btn-outline-dark me-3 d-none d-md-inline-block">Register Property</a>
+
+      <!-- 👤 Desktop: Profile -->
+      <div class="d-none d-md-flex flex-column align-items-center">
+        <div class="dropdown d-flex flex-column align-items-center">
+          <button class="btn btn-light dropdown-toggle rounded-circle p-1 <%= currentUser && currentUser.role === 'admin' ? 'admin-profile' : '' %>" 
+            type="button" id="profileMenu"
+            data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-user-circle fa-2x"></i>
+          </button>
+          <% if (currentUser) { %>
+            <small class="mt-1 fw-semibold"><%= currentUser.name %></small>
+          <% } %>
+
+          <!-- Dropdown Menu -->
+          <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="profileMenu" style="min-width: 250px;">
+            <% if (currentUser) { %>
+              <li class="px-3 py-2">
+                <strong><%= currentUser.username %></strong><br>
+                <small class="text-muted"><%= currentUser.email %></small>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="/my-bookings"><i class="fas fa-suitcase"></i> My Bookings</a></li>
+              <li><a class="dropdown-item" href="/wishlist"><i class="fas fa-heart"></i> My Wishlist</a></li>
+              <li>
+                <a href="#" class="dropdown-item d-flex justify-content-between align-items-center"
+                  data-bs-toggle="modal" data-bs-target="#notificationModal">
+                  <span><i class="fas fa-bell"></i> Notifications</span>
+                  <% 
+                    const unreadCount = currentUser.notifications?.filter(n => !n.read).length || 0;
+                    if (unreadCount > 0) { 
+                  %>
+                    <span class="badge bg-danger rounded-pill"><%= unreadCount %></span>
+                  <% } %>
+                </a>
+              </li>
+              <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt"></i> Log Out</a></li>
+            <% } else { %>
+              <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#signupModal"><i class="fas fa-user-plus"></i> Sign Up</a></li>
+              <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#loginModal"><i class="fas fa-sign-in-alt"></i> Log In</a></li>
+            <% } %>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="/admin/login"><i class="fas fa-user-shield"></i> Admin</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 👤 Mobile: Profile dropdown only -->
+      <div class="d-md-none">
+        <div class="dropdown">
+          <button class="btn btn-light dropdown-toggle rounded-circle p-1 <%= currentUser && currentUser.role === 'admin' ? 'admin-profile' : '' %>" 
+            type="button" id="profileMenuMobile"
+            data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-user-circle fa-2x"></i>
+          </button>
+
+          <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="profileMenuMobile"
+            style="min-width: 250px;">
+            <% if (currentUser) { %>
+              <li class="px-3 py-2">
+                <strong><%= currentUser.username %></strong><br>
+                <small class="text-muted"><%= currentUser.email %></small>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <!-- Register Property (Mobile only, inside profile) -->
+              <li><a class="dropdown-item" href="/listings/new"><i class="fas fa-home"></i> Register Property</a></li>
+              <li><a class="dropdown-item" href="/my-bookings"><i class="fas fa-suitcase"></i> My Bookings</a></li>
+              <li><a class="dropdown-item" href="/wishlist"><i class="fas fa-heart"></i> My Wishlist</a></li>
+              <li>
+                <a href="#" class="dropdown-item d-flex justify-content-between align-items-center"
+                  data-bs-toggle="modal" data-bs-target="#notificationModal">
+                  <span><i class="fas fa-bell"></i> Notifications</span>
+                  <% if (currentUser.notifications?.filter(n => !n.read).length > 0) { %>
+                    <span class="badge bg-danger rounded-pill"><%= currentUser.notifications.filter(n => !n.read).length %></span>
+                  <% } %>
+                </a>
+              </li>
+              <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt"></i> Log Out</a></li>
+            <% } else { %>
+              <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#signupModal"><i class="fas fa-user-plus"></i> Sign Up</a></li>
+              <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#loginModal"><i class="fas fa-sign-in-alt"></i> Log In</a></li>
+            <% } %>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger fw-bold" href="/admin/login"><i class="fas fa-user-shield text-danger"></i> Admin</a></li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</nav>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const timezoneLinks = document.querySelectorAll("[data-tz]");
+
+    timezoneLinks.forEach(link => {
+      link.addEventListener("click", async (e) => {
+        e.preventDefault();
+        const tz = e.target.getAttribute("data-tz");
+
+        // Save timezone to server
+        await fetch("/set-timezone", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ timezone: tz })
+        });
+
+        // Optional: reload so booking page & invoice pick it up immediately
+        location.reload();
+      });
+    });
+  });
+</script>

@@ -1,0 +1,393 @@
+<% layout("/layouts/boilarplate") %>
+
+<style>
+
+  .booking-img {
+  height: 220px;
+  object-fit: cover;
+  width: 100%;
+  }
+
+  .image-wrapper {
+  height: 100%;
+}
+
+.object-cover {
+  object-fit: cover;
+}
+
+  .custom-tabs .nav-link {
+    background-color: #f8f9fa;
+    color: #333;
+    margin: 0 10px;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    border: 1px solid #ddd;
+    font-size: 16px;
+  }
+
+  .custom-tabs .nav-link.active {
+    background: linear-gradient(40deg, #ff385c, #ffb400);
+    color: white;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .custom-tabs .nav-link:hover:not(.active) {
+    background-color: #ececec;
+    color: #000;
+  }
+
+  .tab-pane {
+    animation: fadeIn 0.3s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #888;
+  }
+
+  .empty-state i {
+    
+    color: #ccc;
+  }
+
+  .btn-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 10px;
+    padding: 1rem;
+  }
+
+  .cancelled-card {
+    opacity: 0.6;
+    background: #f8f9fa;
+  }
+
+  /* ===== Responsive Fixes ===== */
+@media (max-width: 576px) {
+
+  .image-wrapper {
+    height: 150px !important;
+
+  }
+  /* img {
+    border-radius: 50% !important;
+    
+  } */
+
+  .card img,
+  .booking-img,
+  .object-cover {
+    border-radius: 0 !important;  /* no corners */
+  }
+
+  .custom-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 6px; /* small spacing between buttons */
+    flex-wrap: nowrap; /* single row */
+    width: 100%;
+  }
+
+  .custom-tabs .nav-item {
+    flex: 1; /* force equal width */
+    text-align: center;
+  }
+
+  .custom-tabs .nav-link {
+    margin: 0;
+    padding: 6px 12px;  /* smaller padding */
+    font-size: 13px;   /* slightly smaller text */
+    border-radius: 20px;
+    white-space: nowrap; /* prevent text wrap */
+  }
+
+  .hotel-details{
+    padding: 1rem !important;
+  }
+}
+
+  /* Mobile adjustments */
+  @media (max-width: 768px) {
+    h2{
+      margin-left: 50px;
+    }
+  }
+
+  .spinner-border {
+    display: block;
+    margin: 15px auto;
+  }
+
+  
+  /* === Button Box like Cart Page (Desktop only) === */
+  @media (min-width: 769px) {
+    .booking-action-box {
+      background: #fafafa;
+      min-width: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 0.5rem;
+      gap: 0.5rem;
+      height: 100%;
+    }
+    .booking-action-box .btn {
+      width: 100%;
+    }
+    /* Remove the old row layout on desktop */
+    .btn-actions {
+      display: none !important;
+    }
+  }
+
+  /* Keep mobile buttons inline as before */
+  @media (max-width: 768px) {
+    .booking-action-box {
+      display: none !important;
+    }
+  }
+
+
+</style>
+
+<a href="/listings" class="back-button">
+  <i class="fa-solid fa-angle-left"></i>
+</a>
+
+<div class="container mt-4">
+  <h2 class="mb-4 fw-bold">My Bookings</h2>
+
+  <% if (bookings.length === 0) { %>
+    <div class="empty-state">
+      <div class="d-flex flex-column justify-content-center align-items-center text-center" style="height: 60vh;">
+      <i class="fa-solid fa-hotel fa-4x mb-3 text-muted"></i>
+      <h4 class="text-muted mb-2">You have no booking yet.</h4>
+      <p class="text-secondary">Start exploring hotels</p>
+      
+    </div>
+    </div>
+  <% } else {
+       const today = new Date();
+       const allBookings = [];
+       const upcomingBookings = [];
+       const completedBookings = [];
+
+       for (let booking of bookings) {
+         const checkIn = new Date(booking.checkIn);
+         const checkOut = new Date(booking.checkOut);
+         allBookings.push(booking);
+
+         if (today < checkIn) {
+           upcomingBookings.push(booking);
+         } else if (today > checkOut) {
+           completedBookings.push(booking);
+         }
+       }
+
+       function renderBookings(bookingsArray, emptyMessage) {
+         if (bookingsArray.length === 0) { %>
+           <div class="empty-state">
+             <i class="fa-solid fa-hotel fa-4x mb-3 text-muted"></i>
+             <h4 class="text-muted"><%= emptyMessage %></h4>
+           </div>
+         <% } else {
+           for (let booking of bookingsArray) {
+             const checkIn = new Date(booking.checkIn);
+             const checkOut = new Date(booking.checkOut);
+             const ongoingOrCompleted = today >= checkIn; // Hide cancel if ongoing or completed
+          %>
+             <div class="card mb-4 shadow-sm <%= booking.status === 'Cancelled' ? 'cancelled-card' : '' %>">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                  <strong>Order ID:</strong> <%= booking.razorpayOrderId %>
+                  <% if (booking.status === 'Cancelled') { %>
+                    <span class="badge bg-secondary">Cancelled</span>
+                  <% } %>
+                </div>
+               <div class="row g-2 align-items-stretch">
+                <!-- Hotel Image -->
+                <div class="col-md-4">
+                  <a href="/listings/<%= booking.hotel._id %>">
+                    <div class="image-wrapper h-100">
+                      <img src="<%= booking.hotel.Image.url %>" class="img-fluid h-100 w-100 rounded-start object-cover" alt="Hotel Image">
+                    </div>
+                  </a>
+                </div>
+
+                <!-- Details -->
+                <div class="col-md-5">
+                  <div class="card-body hotel-details">
+                    <h5 class="card-title mb-1"><%= booking.hotel.Title %></h5>
+                    <p class="text-muted mb-1"><i class="fas fa-map-marker-alt me-1"></i><%= booking.hotel.Location %></p>
+                    <br>
+                    <p class="mb-1"><strong>Check-in:</strong> <%= booking.checkInFormatted %></p>
+                    <p class="mb-1"><strong>Check-out:</strong> <%= booking.checkOutFormatted %></p>
+                    <p class="mb-1"><strong>Rooms:</strong> <%= booking.rooms %></p>
+                    <p class="mb-1"><strong>Guests:</strong> <%= booking.guests %></p>
+                    <p class="mb-1"><strong>Amount Paid:</strong> <%= formatINR(booking.amountPaid) %></p>
+                    <p class="text-muted"><small>Booked on: <%= booking.createdAtFormatted %></small></p>
+                  </div>
+
+                  <!-- Mobile Buttons (inline row) -->
+                  <div class="btn-actions d-md-none">
+                    <% if (booking.status === 'Confirmed') { %>
+                      <a href="/my-bookings/<%= booking._id %>/invoice" class="btn btn-sm btn-outline-primary">
+                        <i class="fa-solid fa-file-invoice"></i> Invoice
+                      </a>
+                    <% } %>
+                    <% if (booking.status === 'Confirmed' && !ongoingOrCompleted) { %>
+                      <button class="btn btn-sm btn-outline-danger cancel-booking" data-id="<%= booking._id %>">
+                        <i class="fa-solid fa-times"></i> Cancel
+                      </button>
+                    <% } %>
+                  </div>
+                </div>
+
+              <!-- Desktop Buttons (stacked, like Cart) -->
+                <div class="col-md-3 d-none d-md-flex">
+                  <div class="booking-action-box w-100">
+                    <% if (booking.status === 'Confirmed') { %>
+                      <a href="/my-bookings/<%= booking._id %>/invoice" class="btn btn-sm btn-outline-primary">
+                        <i class="fa-solid fa-file-invoice"></i> Invoice
+                      </a>
+                    <% } %>
+                    <% if (booking.status === 'Confirmed' && !ongoingOrCompleted) { %>
+                      <button class="btn btn-sm btn-outline-danger cancel-booking" data-id="<%= booking._id %>">
+                        <i class="fa-solid fa-times"></i> Cancel
+                      </button>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+
+             </div>
+         <%   }
+         }
+       } %>
+
+    <!-- Tabs -->
+    <div class="d-flex justify-content-center mb-4">
+      <ul class="nav nav-pills custom-tabs" id="bookingTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab">All</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab">Upcoming</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed" type="button" role="tab">Completed</button>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Tab content -->
+    <div class="tab-content" id="bookingTabsContent">
+      <div class="tab-pane fade show active" id="all" role="tabpanel">
+        <% renderBookings(allBookings, "You have no bookings yet."); %>
+      </div>
+      <div class="tab-pane fade" id="upcoming" role="tabpanel">
+        <% renderBookings(upcomingBookings, "You have no upcoming bookings."); %>
+      </div>
+      <div class="tab-pane fade" id="completed" role="tabpanel">
+        <% renderBookings(completedBookings, "No booking is completed yet."); %>
+      </div>
+    </div>
+  <% } %>
+
+  <div class="text-center mt-5">
+      <a href="/listings" class="btn btn-outline-primary mt-3">Back to Home</a>
+    </div>
+  <br>
+</div>
+
+<!-- Cancel Confirmation Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="cancelModalTitle">Cancel Booking</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="cancelModalBody">
+        Are you sure you want to cancel this booking?
+      </div>
+      <div class="modal-footer" id="cancelModalFooter">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-danger" id="proceedCancel">Proceed</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  let bookingIdToCancel = null;
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const cancelButtons = document.querySelectorAll(".cancel-booking");
+    const modalElement = document.getElementById("cancelModal");
+    const modal = new bootstrap.Modal(modalElement);
+
+    const title = document.getElementById("cancelModalTitle");
+    const body = document.getElementById("cancelModalBody");
+    const footer = document.getElementById("cancelModalFooter");
+    const proceedBtn = document.getElementById("proceedCancel");
+
+    cancelButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        bookingIdToCancel = btn.dataset.id;
+        // Reset modal each time
+        title.textContent = "Cancel Booking";
+        body.innerHTML = "Are you sure you want to cancel this booking?";
+        footer.style.display = "flex";
+        modal.show();
+      });
+    });
+
+    proceedBtn.addEventListener("click", async () => {
+      if (!bookingIdToCancel) return;
+
+      // Show loader
+      body.innerHTML = `<div class="spinner-border text-danger" role="status"></div>
+                        <p class="text-center mt-2">Cancelling your booking...</p>`;
+      footer.style.display = "none";
+
+      const res = await fetch(`/my-bookings/${bookingIdToCancel}/cancel`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" }
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        body.innerHTML = `<i class="fa-solid fa-check-circle text-success fa-3x d-block text-center mb-3"></i>
+                          <h5 class="text-center text-success">Booking cancelled successfully!</h5>`;
+
+        // Auto-close after 2 seconds & refresh
+        setTimeout(() => {
+          modal.hide();
+          location.reload();
+        }, 2000);
+      } else {
+        body.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-danger fa-3x d-block text-center mb-3"></i>
+                          <h5 class="text-center text-danger">${data.message || "Failed to cancel booking"}</h5>`;
+
+        // Show footer again so user can close manually
+        footer.style.display = "flex";
+      }
+    });
+  });
+</script>
+

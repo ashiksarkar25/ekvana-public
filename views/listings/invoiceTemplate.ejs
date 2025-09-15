@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Booking Confirmation Voucher</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      color: #333;
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Gradient Header */
+    .header {
+      background: linear-gradient(to right, #ff385c, #ffb400);
+      color: rgb(0, 0, 0);
+      padding: 20px 30px;
+      /* text-align: center; */
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: bold;
+    }
+    .header p {
+      margin: 5px 0 0;
+      font-size: 14px;
+    }
+
+    /* Section Styles */
+    h2 {
+      font-size: 20px;
+      margin-bottom: 5px;
+    }
+    .booking-details, .stay-info, .payment-summary, .notes, .footer-links, .hotel-img-row {
+      padding: 15px 30px;
+      border-bottom: 1px solid #ddd;
+    }
+    .hotel-title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    /* Stay info layout */
+    .stay-info {
+      display: flex;
+      gap: 40px;
+    }
+    .stay-info div {
+      flex: 1;
+    }
+
+    /* Hotel row layout */
+    .hotel-img-row {
+       display: flex;
+       justify-content: space-between;
+       align-items: flex-start;
+       gap: 20px;
+    }
+    .hotel-info {
+      flex: 1;
+    }
+    .hotel-image {
+      flex-shrink: 0;
+      max-width: 250px;
+    }
+
+    /* Hotel Image */
+    .hotel-image img {
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    /* Payment Summary */
+    .payment-summary p {
+      margin: 5px 0;
+      font-size: 15px;
+    }
+
+    /* Notes */
+    .notes p {
+      margin: 4px 0;
+      font-size: 12px;
+      color: #555;
+    }
+
+    /* Footer links */
+    .footer-links p, .footer-links a {
+      font-size: 12px;
+      margin: 4px 0;
+    }
+    .footer-links a {
+      color: #ff385c;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Gradient Banner -->
+  <div class="header">
+    <h1><i class="fa-solid fa-map-location-dot"></i>&nbsp; EKVANA</h1>
+    <p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Smart Travel Planner</p>
+  </div>
+
+  <!-- Voucher Title -->
+  <div class="booking-details">
+    <h2><i class="fa-solid fa-file-invoice"></i>&nbsp; Hotel Voucher</h2>
+    <p><strong><i class="fa-solid fa-receipt"></i>&nbsp; Booking ID:</strong> <%= bookingId %></p>
+    <p><strong><i class="fa-solid fa-calendar-check"></i>&nbsp; Hotel booked on:</strong> <%= bookingDate %></p>
+  </div>
+
+  <!-- Hotel Information + Image -->
+  <div class="hotel-img-row">
+    <div class="hotel-info">
+      <div class="hotel-title"><i class="fa-solid fa-hotel"></i>&nbsp; <%= hotelName %></div>
+      <p><i class="fa-solid fa-location-dot"></i>&nbsp; <%= hotelCity %>, <%= hotelAddress %></p>
+      <p><i class="fa-solid fa-phone"></i>&nbsp; <%= hotelPhone %> &nbsp;| &nbsp;<i class="fa-solid fa-envelope"></i> &nbsp;<%= hotelEmail %></p>
+    </div>
+    <% if (hotelImage) { %>
+    <div class="hotel-image">
+      <img src="<%= hotelImage %>" alt="Hotel Image">
+    </div>
+    <% } %>
+  </div>
+
+  <!-- Stay Information -->
+  <div class="stay-info">
+    <div>
+      <h3><i class="fa-solid fa-calendar-day"></i>&nbsp; Check-in</h3>
+      <p><%= checkIn %> after <%= checkInTime %></p>
+    </div>
+    <div>
+      <h3><i class="fa-solid fa-calendar-day"></i>&nbsp; Check-out</h3>
+      <p><%= checkOut %> before <%= checkOutTime %></p>
+    </div>
+  </div>
+
+  <!-- Guests & Rooms -->
+  <div class="booking-details">
+    <p><strong><i class="fa-solid fa-users"></i>&nbsp; <%= guests %> Guests</strong> - &nbsp;&nbsp;<%= guestNames %></p>
+    <p><strong><i class="fa-solid fa-bed"></i>&nbsp; Rooms:</strong>&nbsp; <%= rooms %></p>
+  </div>
+
+  <!-- Payment Summary -->
+  <div class="payment-summary">
+    <h3><i class="fa-solid fa-money-bill-wave"></i>&nbsp; Payment Summary</h3>
+    <p><strong>Paid Amount:</strong> INR <%= paidAmount %></p>
+    <p><strong>You Saved:</strong> INR <%= savings %></p>
+  </div>
+
+  <!-- Notes -->
+  <div class="notes">
+    <% notes.forEach(note => { %>
+      <p><i class="fa-solid fa-circle-info"></i> <%= note %></p>
+    <% }) %>
+  </div>
+
+  <!-- Footer Links -->
+  <div class="footer-links">
+    <p><i class="fa-solid fa-phone-volume"></i>&nbsp; Visit My-bookings (Modify booking instantly) (0124) 628-0407</p>
+    <a href="https://ekvana.onrender.com/my-bookings"><i class="fa-solid fa-link"></i>&nbsp; Go to My-bookings</a>
+  </div>
+
+</body>
+</html>

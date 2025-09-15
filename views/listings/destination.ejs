@@ -1,0 +1,47 @@
+<% layout("/layouts/boilarplate") %>
+
+<style>
+  .hotel-card {
+    transition: box-shadow 0.2s ease;
+    min-height: 200px;
+  }
+  .hotel-card:hover {
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  }
+  .hotel-img {
+    height: 180px;
+    width: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .img-det{
+       padding: 4px;
+  }
+  .clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
+
+<div class="d-flex justify-content-between align-items-center my-1">
+  <h2 class="mb-0">Hotels in <%= location %></h2>
+  <%- include("../includes/filterModal.ejs") %>
+</div>
+
+<div id="hotel-list">
+  <% if (!listings || listings.length === 0) { %>
+    <div class="alert alert-warning text-center my-4">
+      No hotels found matching your filters in <%= location %>.
+    </div>
+  <% } else { %>
+    <%- include("../includes/filterHotelCard", { listings, wishlist }) %>
+  <% } %>
+</div>
+
+<div class="text-center mt-5">
+  <a href="/listings" class="btn btn-outline-primary mt-3">Back to home</a>
+</div>
+<br>

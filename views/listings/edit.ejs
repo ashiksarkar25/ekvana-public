@@ -1,0 +1,117 @@
+<% layout("/layouts/boilarplate") %>
+
+<body>
+       <div class="row">
+       <div class="col-8 offset-2" >
+              <br>
+       <h3>Edit The Details</h3>
+       <form method="post" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
+
+              <div class="mb-3">
+                     <label for="Title" class="form-label">Title</label>
+                      <input type="text" class="form-control" name="listing[Title]" value="<%= listing.Title %>" placeholder="Add Title" required>
+                     <div class="invalid-feedback">Please Write a Title</div>
+                     <div class="valid-feedback">Looks Good</div>
+              </div>
+              <div class="mb-3">
+                     <label for="Description" class="form-label">Description</label>
+                     <input type="text" class="form-control" name="listing[Description]" value="<%= listing.Description %>" placeholder="Add Description" required>
+                     <div class="invalid-feedback">Please write a short Description</div>
+                     <div class="valid-feedback">Looks Good</div>
+              </div>
+              <div class="mb-3">
+                     <label class="form-label">Upload Images</label>
+  
+                     <div id="imageInputs">
+                     <input type="file" class="form-control mb-2" name="listing[Images]">
+                     </div>
+
+                     <button type="button" class="btn btn-sm btn-outline-primary" id="addMore">+ Add Another Image</button>
+  
+                     <div id="fileList" class="form-text mt-2 text-muted"></div> <!-- Display filenames -->
+              </div>
+              <div class="mb-3">
+                     <label for="Price" class="form-label">Price</label>
+                     <input type="number" class="form-control" name="listing[Price]" value="<%= listing.Price %>" placeholder="Add Price" required>
+                     <div class="invalid-feedback">Please Write the Price</div>
+                     <div class="valid-feedback">Looks Good</div>
+              </div>
+                     <div class="row">
+                     <div class="mb-3 col-md-6"> 
+                            <label for="Location" class="form-label">Location</label>
+                             <input type="text" class="form-control" name="listing[Location]" value="<%= listing.Location %>" placeholder="Add Location" required>
+                            <div class="invalid-feedback">Please Write the Location</div>
+                            <div class="valid-feedback">Looks Good</div>
+                     </div>
+                     <div class="mb-3 col-md-6">
+                            <label for="Country" class="form-label">Country</label>
+                            <input type="text" class="form-control" name="listing[Country]" value="<%= listing.Country %>" placeholder="Add Country" required>
+                            <div class="invalid-feedback">Please Write your Country</div>
+                            <div class="valid-feedback">Looks Good</div>
+                     </div>
+                     <div class="mb-3">
+                     <label class="form-label">Choose Categories</label><br>
+                     <% const categoriesList = ['Trending', 'Villa', 'Mountain', 'Beach', 'Arctic', 'Farm', 'Pool', 'Heritage', 'Resort', 'Club', 'Luxury']; %> 
+                     <!-- don't use any space during writing any category -->
+                     <div class="border rounded p-2">
+                     <% for(category of categoriesList){ %>
+                     <div class="form-check">
+                            <input 
+                            class="form-check-input" 
+                            type="checkbox" 
+                            name="listing[Categories]" 
+                            value="<%= category %>" 
+                            id="<%= category %>" 
+                            <%= listing.Categories.includes(category) ? 'checked' : '' %> >
+                            <label class="form-check-label" for="<%= category %>">  <%= category %>   </label>
+                     </div>
+                     <% } %>
+                     </div>
+              </div>
+              </div>
+             
+              <br>
+              <button class="btn btn-dark edit-btn ">Edit</button>
+              <br><br><br>
+
+              
+       </form>
+       </div>
+       </div>
+
+<script>
+  const imageInputs = document.getElementById('imageInputs');
+  const fileList = document.getElementById('fileList');
+  const addMoreBtn = document.getElementById('addMore');
+
+  function updateFileList() {
+    const files = [];
+    const inputs = imageInputs.querySelectorAll('input[type="file"]');
+    for (const input of inputs) {
+      if (input.files.length > 0) {
+        files.push(input.files[0].name);
+      }
+    }
+
+    if (files.length > 0) {
+      fileList.innerHTML = `<strong>${files.length} image(s):</strong><br>` + files.map(f => `• ${f}`).join('<br>');
+    } else {
+      fileList.innerHTML = '';
+    }
+  }
+
+  addMoreBtn.addEventListener('click', () => {
+    const newInput = document.createElement('input');
+    newInput.type = 'file';
+    newInput.name = 'listing[Images]';
+    newInput.className = 'form-control mb-2';
+    newInput.required = true;
+
+    newInput.addEventListener('change', updateFileList);
+    imageInputs.appendChild(newInput);
+  });
+
+  // Update on first input change
+  imageInputs.querySelector('input').addEventListener('change', updateFileList);
+</script>
+</body>

@@ -1,0 +1,189 @@
+/* google font */
+body {
+  font-family: "Nunito Sans", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+  font-variation-settings:
+    "wdth" 100,
+    "YTLC" 500;
+}
+
+
+body {
+  background-image: url('/images/pattern.jpg');
+  background-repeat:  repeat-x;
+  background-position: center top;
+  background-attachment: fixed;   /* This makes it stay in place */
+  background-size: auto ;    /* Keeps full vertical height without distortion */
+}
+
+
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+.page-wrapper {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main {
+  flex: 1;
+}
+
+
+/* NAVBAR */
+.navbar {
+       height: 5rem;
+       background-color: white;
+}
+.fa-compass{
+       color: #fe424d;
+       font-size: 2rem;
+}
+.nav-link{
+       color: #222222 !important;
+}
+.nav-item{
+       margin-left: 2rem;
+}
+.property{
+       text-decoration: underline;
+}
+
+/* FOOTER */
+.f-info-links a{
+text-decoration: none;
+color: #222222;
+}
+
+
+.f-info-links a:hover{
+text-decoration: underline;
+}
+
+.f-info-social{
+      width: 100%; 
+      font-size: 1.2rem;
+}
+
+.f-info-social a:hover{
+       scale: 1.2;
+}
+
+.f-info-social a {
+    text-decoration: none; 
+    color: inherit; 
+}
+
+.f-info-social i{
+       margin-right: 1rem;
+}
+
+.f-info-brand,
+.f-info-social,
+.f-info-links{
+ width: 100%; 
+ display: flex;
+ align-items: center;
+ justify-content: center;
+}
+
+.f-info{
+       height: 8rem;
+       background-color: rgb(122, 121, 121);
+       display: flex;
+       justify-content: center;
+       flex-wrap: wrap;
+       text-align: center;
+       
+}
+
+/* CARDS */
+.listing-card{
+       border: none !important;
+       margin-bottom: 2rem;
+       width: 100%;
+       max-width: 100%;
+}
+
+.card-img-top{
+       border-radius: 1rem !important;
+       width: 100% !important;
+       object-fit: cover !important;
+       height: 200px;  
+}
+
+.card-body{
+       padding: 0 !important;
+}
+
+.listing-link{
+    text-decoration: none;   
+}
+
+/* CARD EFFECT */
+.card-img-overlay{
+       opacity: 0;
+}
+
+.card-img-overlay:hover {
+       opacity: .4;
+       background-color: white;
+}
+
+
+/* NEW PAGE */
+.add-btn{
+       background-color:rgb(216, 81, 81) !important;
+       border: none !important;     
+}
+
+/* EDIT PAGE */
+.edit-btn {
+       background-color:rgb(216, 81, 81) !important;
+       border: none !important;    
+}
+
+/* SHOW PAGE */
+.show-img{
+       /* height: 50vh; */
+        object-fit: cover !important;
+       height: 200px;  
+}
+
+.btns{
+       display: flex;
+       gap: 1rem;
+}
+
+.show-card{
+       padding-left: 0;
+       padding-right: 0;
+} 
+
+/* back button for pages */
+.back-button {
+  position: fixed;
+  top: 100px;
+  left: 20px;
+  background-color: white;
+  border-radius: 50%;
+  padding: 10px 14px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  z-index: 999;
+  color: #222;
+  text-decoration: none;
+  font-size: 22px;
+  font-weight: bold;
+  transition: background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-button:hover {
+  background-color: #f0f0f0;
+}

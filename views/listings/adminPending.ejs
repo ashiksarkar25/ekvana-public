@@ -1,0 +1,91 @@
+<% layout("layouts/boilarplate") %>
+
+<style>
+
+       body {
+  padding-left: 0;
+  padding-right: 0;
+  overflow-x: hidden;
+}
+
+  .log-box {
+    max-height: calc(100vh - 140px); /* dynamic height */
+    overflow-y: auto;
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid #dee2e6;
+  }
+  .log-item {
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .log-approved {
+    color: green;
+    font-weight: 600;
+  }
+  .log-rejected {
+    color: red;
+    font-weight: 600;
+  }
+  .card-img-top {
+    height: 200px;
+    object-fit: cover;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+  }
+</style>
+
+<div class="container-fluid mt-3 px-0 ">
+  <div class="row gx-0">
+    <!-- LEFT: Pending Listings -->
+    <div class="col-lg-9 pe-5">
+      <h3 class="mb-3">Pending Listings</h3>
+      <% if (listings.length === 0) { %>
+        <p class="text-muted">No pending listings at the moment.</p>
+      <% } else { %>
+        <div class="row g-2">
+          <% for (let listing of listings) { %>
+            <% if (listing.Status === 'pending') { %>
+              <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                  <img src="<%= listing.Image.url %>" class="card-img-top" alt="Listing Image">
+                  <div class="card-body d-flex flex-column">
+                    <h5 class="card-title"><%= listing.Title %></h5>
+                    <p class="card-text text-muted mb-2"><%= listing.Location %>, <%= listing.Country %></p>
+                    <div class="mt-auto">
+                      <a href="/listings/<%= listing._id %>" class="btn btn-sm btn-outline-primary mb-2">Preview</a>
+                      <form action="/admin/listings/<%= listing._id %>/approve" method="POST" class="d-inline">
+                        <button class="btn btn-sm btn-success">Approve</button>
+                      </form>
+                      <form action="/admin/listings/<%= listing._id %>/reject" method="POST" class="d-inline">
+                        <button class="btn btn-sm btn-danger">Reject</button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% } %>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- RIGHT: Action Log -->
+    <div class="col-lg-3 ps-4">
+      <h4 class="mb-3">Action Log</h4>
+      <div class="log-box">
+        <% for (let log of logs) { %>
+          <div class="log-item">
+            <span class="<%= log.action === 'approved' ? 'log-approved' : 'log-rejected' %>">
+              • <%= log.action === 'approved' ? 'Approved' : 'Rejected' %>
+            </span><br>
+            <strong><%= log.title %></strong><br>
+            <small class="text-muted"><%= log.address %></small>
+            <small class="text-secondary">On: <%= log.time ? log.time.toLocaleString() : '' %></small>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

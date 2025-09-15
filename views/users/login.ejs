@@ -1,0 +1,44 @@
+<% layout("/layouts/boilarplate") %>
+
+<style>
+  .auth-card {
+    background-color: #fff;
+    border: 1px solid black;
+    border-radius: 1rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+    max-width: 450px;
+    margin: 2rem auto;
+  }
+</style>
+
+<div class="auth-card">
+  <h2 class="text-center mb-4">Log in to Ekvana</h2>
+
+  <form action="/login" method="post" novalidate class="needs-validation">
+    <div class="mb-3">
+      <label for="username" class="form-label">Username</label>
+      <input type="text" class="form-control" name="username" id="username" placeholder="Enter username" required>
+      <div class="invalid-feedback">Please Write username</div>
+      <div class="valid-feedback">Looks Good</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="password" class="form-label">Password</label>
+      <input type="password" class="form-control" name="password" id="password" placeholder="Enter Password" required>
+      <div class="invalid-feedback">Enter Password</div>
+      <div class="valid-feedback">Looks Good</div>
+    </div>
+
+    <div class="text-center mt-4">
+      <button class="btn btn-success w-100">Log in</button>
+    </div>
+  </form>
+
+  <div class="mt-4 text-center">
+    <small class="text-danger"><b><i>Don't have an account?</i></b></small>
+    <div class="text-center mt-2">
+      <a href="/signup" class="btn btn-outline-success">Sign Up</a>
+    </div>
+  </div>
+</div>

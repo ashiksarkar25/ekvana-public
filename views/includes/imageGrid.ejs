@@ -1,0 +1,94 @@
+
+<style>
+  /* Default (desktop) */
+.main-image {
+  height: 300px;
+  object-fit: cover;
+}
+
+/* Mobile view */
+@media (max-width: 576px) {
+  .main-image {
+    height: 145px !important; /* same as the smaller images */
+  }
+}
+
+</style>
+
+
+
+<div class="container mt-4">
+  <div class="row g-1">
+    <% if (listing.Images.length > 0) { %>
+      <!-- Main Large Image -->
+      <div class="col-md-6">
+        <img src="<%= listing.Images[0].url %>" class="img-fluid rounded w-100 main-image" alt="Main Image">
+      </div>
+
+      <!-- Grid of Next 4 Images + Overlay on 5th -->
+<div class="col-md-6">
+  <div class="row g-1">
+    <% for (let i = 1; i < Math.min(5, listing.Images.length); i++) { %>
+      <div class="col-6 position-relative">
+        <img src="<%= listing.Images[i].url %>" class="img-fluid rounded w-100" style="height: 145px; object-fit: cover;" alt="Image <%= i %>">
+        
+        <% if (i === 4 && listing.Images.length > 5) { %>
+          <!-- Overlay Button -->
+          <div id="showOverlay" class="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center" style="background: rgba(0, 0, 0, 0.4); border-radius: 0.5rem;">
+            <button id="showMoreBtn" class="btn btn-light btn-sm">Show More</button>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+    <% } %>
+</div>
+
+
+ <!-- Hidden Extra Images -->
+<div id="extraImagesContainer" class="d-none mt-1">
+  <div id="extraImages" class="row g-1">
+    <% for (let i = 5; i < listing.Images.length; i++) { %>
+      <div class="col-6 col-md-4 col-lg-3">
+        <img src="<%= listing.Images[i].url %>" class="img-fluid rounded w-100" style="height: 145px; object-fit: cover;" alt="Extra Image <%= i %>">
+      </div>
+    <% } %>
+  </div>
+  <div class="text-center mt-3">
+    <button id="hideMoreBtn" class="btn btn-outline-dark btn-sm">Hide Images</button>
+  </div>
+</div>
+
+
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const showMoreBtn = document.getElementById('showMoreBtn');
+    const hideMoreBtn = document.getElementById('hideMoreBtn');
+    const overlay = document.getElementById('showOverlay');
+    const extraImagesContainer = document.getElementById('extraImagesContainer');
+
+    if (showMoreBtn && overlay && extraImagesContainer) {
+      showMoreBtn.addEventListener('click', () => {
+        extraImagesContainer.classList.remove('d-none');
+        overlay.classList.add('d-none'); // hide the overlay
+        setTimeout(() => {
+          extraImagesContainer.scrollIntoView({ behavior: 'smooth' });
+        }, 100);
+      });
+    }
+
+    if (hideMoreBtn && overlay && extraImagesContainer) {
+      hideMoreBtn.addEventListener('click', () => {
+        extraImagesContainer.classList.add('d-none');
+        overlay.classList.remove('d-none'); // bring back the overlay
+      });
+    }
+  });
+</script>
+
+
+

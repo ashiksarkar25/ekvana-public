@@ -1,0 +1,40 @@
+<!-- 🔔 Notification Modal -->
+<div class="modal fade" id="notificationModal" tabindex="-1" aria-labelledby="notificationModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="notificationModalLabel">Notifications</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+
+        <% if (!currentUser || !currentUser.notifications || currentUser.notifications.length === 0) { %>
+          <p class="text-muted">No notifications yet.</p>
+        <% } else { %>
+          <% for (let note of currentUser.notifications) { %>
+            <div class="mb-3 border-bottom pb-2">
+              <span class="badge <%= note.status === 'approved' ? 'bg-success' : 'bg-danger' %>">
+                <%= note.status %>
+              </span>
+              <strong><%= note.message %></strong><br>
+              <small class="text-muted"><%= new Date(note.createdAt).toLocaleString() %></small>
+            </div>
+          <% } %>
+        <% } %>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  const modal = document.getElementById('notificationModal');
+  modal.addEventListener('shown.bs.modal', async () => {
+    try {
+      await fetch('/notifications/mark-read', { method: 'POST' });
+    } catch (err) {
+      console.error('Failed to mark notifications as read');
+    }
+  });
+</script>

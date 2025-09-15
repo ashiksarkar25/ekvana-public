@@ -1,0 +1,173 @@
+<style>
+  .icon-tax-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* keep pill on left, toggle on right */
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+    background: none;
+    z-index: 1010;
+  }
+
+  /* === Pill container (does NOT scroll) === */
+  .filter-scroll-wrapper {
+    position: relative;                 /* anchor for arrows */
+    border: 1px solid #000;
+    border-radius: 1.5rem;
+    background-color: #fff;
+    padding: 0.6rem 1rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-bottom: 1rem;
+
+    flex: 1;                      
+    max-width: 100%;      /* don’t force it too wide */
+    min-width: 0;   
+  }
+
+ /* Desktop: make pill hug icons instead of stretching */
+@media (min-width: 768px) {
+  .filter-scroll-wrapper {
+    flex: none;           /* same as flex: 0 0 auto */
+    display: inline-flex; /* keeps horizontal layout for icons */
+    max-width: none;      /* remove 100% constraint */
+  }
+}
+
+  /* === Viewport that actually scrolls === */
+  .filter-scroll-viewport {
+    overflow-x: auto;                   /* horizontal scroll here */
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;              /* Firefox */
+    white-space: nowrap;
+  }
+  .filter-scroll-viewport::-webkit-scrollbar { display: none; } /* WebKit */
+
+  /* === Icons row === */
+  .filter-scroll {
+    display: flex;
+    gap: 1.2rem;
+    align-items: center;
+    padding-left: 0.25rem;
+  }
+  .filter-scroll > a { flex: 0 0 auto; }  /* prevent shrinking so it overflows */
+  .filter-scroll i { font-size: 1.2rem; }
+  .filter-scroll .small { font-size: 0.8rem; }
+
+  .tax-toggle {
+    border: 1px solid #000;
+    border-radius: 1rem;
+    padding: 0 5px;
+    white-space: nowrap;
+    background: #fff;
+    flex-shrink: 0;
+    margin-left: 0; 
+  }
+
+  .category-img {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-bottom: 4px;
+    border: 2px solid transparent;
+    transition: border 0.2s ease;
+  }
+  .category-img.border-danger { border-color: red; }
+
+  /* arrows hidden on desktop */
+  .cat-arrow { display: none; }
+
+  @media (max-width: 576px) {
+    .filter-scroll .icon-text { display: none; }
+    .tax-toggle { padding: 0.25rem 0.6rem; font-size: 0.8rem; }
+    .tax-toggle .form-check-label { font-size: 0.75rem; }
+
+    .cat-arrow {
+      display: flex;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      background-color: #fff;
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      font-size: 1rem;
+      color: #333;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .cat-left  { left:  -14px; }
+    .cat-right { right: -14px; }
+  }
+</style>
+
+<div class="icon-tax-wrapper">
+  <!-- Category pill with overlay arrows -->
+  <div class="filter-scroll-wrapper">
+    <!-- Arrows (overlay, not inside the scrolling viewport) -->
+    <button class="cat-arrow cat-left"><i class="fa-solid fa-angle-left"></i></button>
+
+    <!-- Actual scrollable viewport -->
+    <div class="filter-scroll-viewport" id="categoryScroll">
+      <div class="filter-scroll">
+        <% const categoryIcons = [
+          { name: "Trending", image: "trending.png" },
+          { name: "Villa", image: "villa.png" },
+          { name: "Mountain", image: "mountain.png" },
+          { name: "Beach", image: "beach.png" },
+          { name: "Arctic", image: "arctic.png" },
+          { name: "Farm", image: "farm.png" },
+          { name: "Pool", image: "pool.png" },
+          { name: "Heritage", image: "heritage.png" },
+          { name: "Club", image: "club.png" },
+          { name: "Resort", image: "resort.png" },
+          { name: "Luxury", image: "luxury.png" },
+        ]; %>
+
+        <% for (let cat of categoryIcons) { %>
+          <a href="/listings?category=<%= cat.name %>" class="text-decoration-none text-center">
+            <div>
+              <img src="/images/<%= cat.image %>"
+                   alt="<%= cat.name %>"
+                   class="category-img <%= category === cat.name ? 'border-danger' : '' %>">
+              <div class="icon-text <%= category === cat.name ? 'text-danger' : 'text-secondary' %> small">
+                <%= cat.name %>
+              </div>
+            </div>
+          </a>
+        <% } %>
+      </div>
+    </div>
+
+    <button class="cat-arrow cat-right"><i class="fa-solid fa-angle-right"></i></button>
+  </div>
+
+  <!-- Tax toggle -->
+  <div class="tax-toggle">
+    <div class="form-check-reverse form-switch mb-0">
+      <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
+      <label class="form-check-label" for="switchCheckDefault">Display Taxes</label>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const scrollContainer = document.getElementById("categoryScroll"); // viewport
+  const leftArrow  = document.querySelector(".cat-left");
+  const rightArrow = document.querySelector(".cat-right");
+  const scrollAmount = 150;
+
+  // Arrow clicks
+  leftArrow.addEventListener("click", () => {
+    scrollContainer.scrollBy({ left: -scrollAmount, behavior: "smooth" });
+  });
+  rightArrow.addEventListener("click", () => {
+    scrollContainer.scrollBy({ left:  scrollAmount, behavior: "smooth" });
+  });
+});
+</script>

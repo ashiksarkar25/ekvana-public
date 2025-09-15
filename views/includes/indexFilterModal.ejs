@@ -1,0 +1,189 @@
+<style>
+/* Filter button styling */
+.btn.rounded-pill {
+  font-weight: 500;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  transition: all 0.2s ease-in-out;
+}
+.btn.rounded-pill:hover {
+  background-color: #f7f7f7;
+  border-color: #ccc;
+}
+.btn.rounded-pill i {
+  font-size: 1rem;
+}
+
+/* Modal styling */
+#indexFilterModal .modal-content {
+  border-radius: 15px;
+  overflow: hidden;
+}
+#indexFilterModal .modal-header {
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #e5e5e5;
+  justify-content: center; /* Centers title */
+}
+#indexFilterModal .modal-title {
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+#indexFilterModal .form-label {
+  font-weight: 600; /* Bold headings */
+}
+#indexFilterModal .modal-footer {
+  border-top: 1px solid #e5e5e5;
+  justify-content: space-between; /* Left & right button positions */
+}
+
+.btn-show-results {
+  background-color: #000;
+  color: white;
+  border-color: #000;
+  font-weight: 600;
+  border: none;
+  padding: 8px 20px;
+  transition: all 0.2s ease-in-out;
+}
+.btn-show-results:hover {
+   background-color: #333;
+   border-color: #333;
+  color: white;
+}
+</style>
+
+<!-- Filter Modal -->
+<div class="modal fade" id="indexFilterModal" tabindex="-1" aria-labelledby="indexFilterModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="indexFilterForm">
+        
+        <!-- Modal Header -->
+        <div class="modal-header">
+          <h5 class="modal-title" id="indexFilterModalLabel">Filters</h5>
+        </div>
+
+        <input type="hidden" name="query" value="<%= searchQuery || '' %>">
+       
+       <input type="hidden" name="category" value="<%= category || '' %>">
+        
+        <!-- Modal Body -->
+        <div class="modal-body">
+
+          <!-- Price Range -->
+          <div class="mb-3">
+            <label class="form-label">Price Range</label>
+            <div class="d-flex">
+              <input type="number" name="minPrice" class="form-control me-2" placeholder="Min ₹">
+              <input type="number" name="maxPrice" class="form-control" placeholder="Max ₹">
+            </div>
+          </div>
+
+          <!-- Star Rating -->
+          <div class="mb-3">
+            <label class="form-label">Star Rating</label>
+            <select name="stars" class="form-select">
+              <option value="">Any</option>
+              <option value="5">5⭐ & above</option>
+              <option value="4">4⭐ & above</option>
+              <option value="3">3⭐ & above</option>
+              <option value="2">2⭐ & above</option>
+              <option value="1">1⭐ & above</option>
+            </select>
+          </div>
+
+          <!-- Property Type -->
+          <div class="mb-3">
+            <label class="form-label">Property Type</label>
+            <select name="propertyType" class="form-select">
+              <option value="">Any</option>
+              <option value="Trending">Trending</option>
+              <option value="Resort">Resort</option>
+              <option value="Villa">Villa</option>
+              <option value="Mountain">Mountain</option>
+              <option value="Beach">Beach</option>
+              <option value="Arctic">Arctic</option>
+              <option value="Farm">Farm</option>
+              <option value="Pool">Pool</option>
+              <option value="Heritage">Heritage</option>
+              <option value="Club">Club</option>
+              <option value="Luxury">Luxury</option>
+            </select>
+          </div>
+
+          <!-- Sort By -->
+          <div class="mb-3">
+            <label class="form-label">Sort By</label>
+            <select name="sortBy" class="form-select">
+              <option value="">Recommended</option>
+              <option value="priceLowHigh">Price: Low to High</option>
+              <option value="priceHighLow">Price: High to Low</option>
+            </select>
+          </div>
+
+        </div>
+        
+        
+        <!-- Modal Footer -->
+       <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" id="clearIndexFilters">Clear All Filters</button>
+              <button type="submit" class="btn btn-show-results">Show Results</button>
+       </div>
+        
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('indexFilterForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  // Grab form filters
+  const formData = new FormData(this);
+  const filterParams = new URLSearchParams(formData);
+
+  // Grab existing query params from current URL
+  const currentParams = new URLSearchParams(window.location.search);
+
+  // Merge them → filter overrides existing values if duplicated
+  for (const [key, value] of currentParams.entries()) {
+    if (!filterParams.has(key) || !filterParams.get(key)) {
+      filterParams.set(key, value);
+    }
+  }
+
+  // Final query string
+  const params = filterParams.toString();
+
+  fetch(`/listings/filter?${params}`, {
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+  .then(res => res.text())
+  .then(html => {
+    const resultContainer = document.querySelector('.row.row-cols-1');
+    if (resultContainer) {
+      resultContainer.innerHTML = html;
+    }
+
+    // 🔑 Update the URL so Clear works
+//     history.replaceState(null, "", `?${params}`);
+
+    const modalEl = document.getElementById('indexFilterModal');
+    const modalInstance = bootstrap.Modal.getInstance(modalEl);
+    if (modalInstance) modalInstance.hide();
+
+    document.body.classList.remove('modal-open');
+    document.body.style.overflow = 'auto';
+    const backdrop = document.querySelector('.modal-backdrop');
+    if (backdrop) backdrop.remove();
+  });
+});
+
+// Clear filters functionality
+document.getElementById('clearIndexFilters').addEventListener('click', function() {
+document.getElementById('indexFilterForm').reset();
+});
+</script>
+
+

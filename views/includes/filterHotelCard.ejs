@@ -1,0 +1,79 @@
+
+<style>
+  .title-rating-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* pushes title left, rating far right */
+  margin-bottom: 6px;
+}
+</style>
+
+
+<% for (let listing of listings) { %>
+<div class="card mb-3 p-2 hotel-card shadow-sm border rounded-3">
+  <div class="row g-0 align-items-stretch img-det">
+
+    <!-- Image with Heart -->
+    <div class="col-12 col-md-4 position-relative">
+      <div class="h-100 w-100 overflow-hidden rounded-start">
+        <div style="height: 180px; overflow: hidden; position: relative;">
+          <a href="/listings/<%= listing._id %>" class="listing-link">
+          <img src="<%= listing.Image?.url || '/images/default.jpg' %>" class="hotel-img" alt="Hotel">
+          </a>
+          <!-- Heart Button -->
+          <button 
+            class="wishlist-btn position-absolute top-0 end-0 m-2 border-0 bg-transparent"
+            data-hotel-id="<%= listing._id %>">
+            <i class="fa <%= wishlist.includes(listing._id.toString()) ? 'fa-solid fa-heart text-danger' : 'fa-regular fa-heart' %>"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="col-12 col-md-5 px-3 d-flex flex-column justify-content-center">
+      <div class="card-body p-0">
+        
+        <!-- Title + Rating Row -->
+        <div class="title-rating-row">
+  <h5 class="card-title fw-semibold mb-0 me-2"><%= listing.Title %></h5>
+
+  <% if (listing.totalRatings && listing.totalRatings > 0) { %>
+    <div class="d-flex align-items-center">
+      <span class="text-warning me-1">
+        <i class="fa-solid fa-star"></i>
+      </span>
+      <span class="fw-semibold"><%= listing.avgRating.toFixed(1) %>/5</span>
+      <!-- <small class="text-muted ms-1">(<%= listing.totalRatings %> Ratings )</small> -->
+    </div>
+  <% } else { %>
+    <small class="text-muted">(No ratings)</small>
+  <% } %>
+</div>
+
+
+
+        <p class="text-muted small mb-2"><%= listing.Location %>, <%= listing.Country %></p>
+        <div class="mb-2">
+          <span class="badge bg-light text-dark me-1">Free WiFi</span>
+          <span class="badge bg-light text-dark me-1">Breakfast</span>
+          <span class="badge bg-light text-dark">AC Rooms</span>
+        </div>
+        <p class="card-text small text-success">✅ Couple Friendly • Free Cancellation</p>
+        <p class="card-text small clamp-2"><%= listing.Description %></p>
+      </div>
+    </div>
+
+    <!-- Pricing -->
+    <div class="col-12 col-md-3 d-flex flex-column justify-content-center align-items-end pe-3 mt-3 mt-md-0">
+      <div class="text-end">
+        <p class="text-muted small text-decoration-line-through mb-1"><%= formatINR(listing.Price + 1000) %></p>
+        <p class="fw-bold fs-5 text-danger mb-0"><%= formatINR(listing.Price) %></p>
+        <small class="text-muted">+ <%= formatINR(Math.floor(listing.Price * 0.19)) %> taxes & fees</small>
+      </div>
+      <a href="/listings/<%= listing._id %>" class="btn btn-sm btn-outline-primary mt-2">View</a>
+    </div>
+
+  </div>
+</div>
+<% } %>

@@ -1,0 +1,172 @@
+<style>
+.popular-box {
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 16px;
+  background-color: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  width: 100%;
+}
+.destination-scroll {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scrollbar-width: none;
+}
+.destination-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.destination-card {
+  flex: 0 0 auto;
+  text-align: center;
+  width: 190px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  background: white;
+  transition: transform 0.2s ease;
+  cursor: pointer;
+}
+
+.destination-card:hover {
+  transform: translateY(-4px);
+}
+
+.destination-card img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+
+.destination-card span {
+  display: block;
+  padding: 0.5rem 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.scroll-wrapper {
+  position: relative;
+}
+
+.scroll-arrow {
+  position: absolute;
+  top: 40%;
+  transform: translateY(-50%);
+  z-index: 2;
+  background-color: white;
+  border: 1px solid rgba(0,0,0,0.1);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 1.2rem;
+  color: #333;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.left-arrow {
+  left: -12px;
+}
+
+.right-arrow {
+  right: -12px;
+}
+
+@media (max-width: 576px) {
+  .destination-card {
+    width: 120px;
+  }
+
+  .destination-card img {
+    height: 90px;
+  }
+
+  .destination-card span {
+    font-size: 0.85rem;
+  }
+
+  .scroll-arrow {
+    width: 26px;
+    height: 26px;
+    font-size: 1rem;
+  }
+
+  .popular-destinations h4 {
+    font-size: 1.1rem;
+  }
+
+  .destination-scroll {
+    padding-bottom: 0.25rem; /* ↓ Less padding below cards */
+  }
+}
+
+
+</style>
+
+<% if (!searchMode) { %>
+<section class="popular-destinations my-4 container-fluid px-3">
+       <div class="popular-box p-3">
+              <h4 class="fw-bold mb-3">Popular Destinations</h4>
+              <div class="scroll-wrapper position-relative">
+                     <button class="scroll-arrow left-arrow"><i class="fa-solid fa-angle-left"></i></button>
+                     <div class="destination-scroll"  id="destinationScroll">
+       
+                            <% const destinations = [
+                            { name: "Goa", img: "/images/goa.webp" },
+                            { name: "Darjeeling", img: "/images/darjeeling.jpg" },
+                            { name: "Hong Kong", img: "/images/hongkong.webp" },
+                            { name: "Mumbai", img: "/images/mumbai.webp" },
+                            { name: "Varanasi", img: "/images/varanasi.jpg" },
+                            { name: "Kerala", img: "/images/kerala.webp" },
+                            { name: "Manali", img: "/images/manali.jpg" },
+                            { name: "Dubai", img: "/images/dubai.webp" },
+                            { name: "Abu Dhabi", img: "/images/abudhabi.jpg" },
+                            { name: "Paris", img: "/images/paris.jpg" },
+                            { name: "Maldives", img: "/images/maldives.webp" },
+                            { name: "Krabi", img: "/images/krabi.jpg" },
+                            { name: "Ooty", img: "/images/ooty.jpg" },
+                            { name: "Mussoorie", img: "/images/mussoorie.webp" },
+                            { name: "Ladakh", img: "/images/ladakh.jpg" },
+
+                            ]; %>
+
+                            <% for (let destination of destinations) { %>
+                            <a href="/listings/destinations/<%= destination.name %>" class="text-decoration-none">
+                            <div class="destination-card">
+                                   <img src="<%= destination.img %>" alt="<%= destination.name %>">
+                                   <span><%= destination.name %></span>
+                            </div>
+                            </a>
+                            <% } %>
+                     </div>
+                     <button class="scroll-arrow right-arrow"><i class="fa-solid fa-angle-right"></i></button>
+              </div>
+       </div>
+</section>
+<% } %>
+
+
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const scrollContainer = document.getElementById("destinationScroll");
+    const leftArrow = document.querySelector(".left-arrow");
+    const rightArrow = document.querySelector(".right-arrow");
+
+    const scrollAmount = 200;
+
+    leftArrow.addEventListener("click", () => {
+      scrollContainer.scrollBy({ left: -scrollAmount, behavior: "smooth" });
+    });
+
+    rightArrow.addEventListener("click", () => {
+      scrollContainer.scrollBy({ left: scrollAmount, behavior: "smooth" });
+    });
+  });
+</script>

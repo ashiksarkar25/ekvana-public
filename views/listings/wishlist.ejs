@@ -1,0 +1,110 @@
+<% layout("/layouts/boilarplate") %>
+
+<a href="/listings" class="back-button">
+  <i class="fa-solid fa-angle-left"></i>
+</a>
+
+<div class="container mt-4">
+  <h2 class="mb-4 fw-bold">My Wishlist</h2>
+
+  <% if (!wishlist || wishlist.length === 0) { %>
+    <div class="d-flex flex-column justify-content-center align-items-center text-center" style="height: 60vh;">
+      <i class="fa-solid fa-hotel fa-4x mb-3 text-muted"></i>
+      <h4 class="text-muted mb-2">Your wishlist is empty</h4>
+      <p class="text-secondary">Start exploring hotels and save your favorites here.</p>
+      <a href="/listings" class="btn btn-outline-primary mt-3">Explore Hotels</a>
+    </div>
+  <% } else { %>
+
+    <% for (const item of wishlist) { %>
+      <div class="card wishlist-card shadow-sm border-0 p-3 mb-3">
+        <!-- Top row: image + details (row on both mobile and desktop) + desktop remove button -->
+        <div class="d-flex align-items-center gap-3 wishlist-top">
+          <!-- Image -->
+          <a href="/listings/<%= item.listingId %>" class="wishlist-img-link">
+            <img
+              src="<%= item.image %>"
+              alt="Hotel Image"
+              class="wishlist-img rounded"
+            />
+          </a>
+
+          <!-- Details -->
+          <div class="wishlist-details flex-grow-1">
+            <h5 class="fw-semibold mb-1 wishlist-title"><%= item.title %></h5>
+            <p class="mb-1 text-muted wishlist-location">
+              <i class="fa-solid fa-location-dot me-1 text-danger"></i> <%= item.location %>
+            </p>
+            <p class="mb-0 wishlist-price">
+              <strong>Price:</strong> <%= formatINR(item.price) %>/Night
+            </p>
+          </div>
+
+          <!-- Remove (desktop/tablet only) -->
+          <form action="/wishlist/remove/<%= item.listingId %>" method="POST" class="d-none d-md-block ms-md-auto">
+            <button class="btn btn-outline-danger btn-sm px-3">
+              <i class="fa-solid fa-trash me-1"></i> Remove
+            </button>
+          </form>
+        </div>
+
+        <!-- Remove (mobile only, full width, placed below the row) -->
+        <form action="/wishlist/remove/<%= item.listingId %>" method="POST" class="d-block d-md-none mt-3">
+          <button class="btn btn-outline-danger btn-sm w-100">
+            <i class="fa-solid fa-trash me-1"></i> Remove
+          </button>
+        </form>
+      </div>
+    <% } %>
+
+    <div class="text-center mt-5">
+      <a href="/listings" class="btn btn-outline-primary mt-3">Back to Home</a>
+    </div>
+
+  <% } %>
+  <br>
+</div>
+
+<style>
+  .wishlist-card {
+    border-radius: 12px;
+    background: #fff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .wishlist-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+  }
+
+  /* Image sizes */
+  .wishlist-img {
+    width: 150px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 10px;
+    display: block;
+  }
+
+  .wishlist-title { font-size: 1rem; }
+  .wishlist-location { font-size: 0.95rem; }
+  .wishlist-price { font-size: 0.95rem; }
+
+  /* Keep image + details in a row even on mobile */
+  .wishlist-top {
+    width: 100%;
+  }
+
+  /* Mobile adjustments */
+  @media (max-width: 768px) {
+    .wishlist-img {
+      width: 95px;
+      height: 78px;
+    }
+    .wishlist-title { font-size: 0.95rem; line-height: 1.15; }
+    .wishlist-location,
+    .wishlist-price { font-size: 0.82rem; }
+    h2{
+      margin-left: 50px;
+    }
+  }
+</style>

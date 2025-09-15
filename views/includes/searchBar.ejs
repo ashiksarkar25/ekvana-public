@@ -1,0 +1,128 @@
+<style>
+  .search-sticky-wrapper {
+    /* position: sticky; */
+    top: 80px; /* Match navbar height or leave a little gap */
+    z-index: 100;
+    background-color: none;
+  }
+
+  .search-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 1rem 0;
+  }
+
+  .search-box {
+    background-color: rgb(224, 31, 17);
+    width: 100%;
+  }
+
+  .search-box input {
+    height: 65px;
+    font-size: 1.5rem;
+    padding: 0 1rem;
+    text-align: center;
+  }
+
+  .search-box input:focus {
+    box-shadow: none;
+  }
+
+  .search-box input::placeholder {
+    color: #ff385c;
+    font-weight: 500;
+    text-align: center;
+  }
+
+   @media (max-width: 768px) {      /*---medium screen */
+  /* .search-box button {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+  } */
+  .search-container {
+    max-width: 400px;
+  }
+  
+}
+
+/* Small screens */
+@media (max-width: 576px) {
+  .search-box input {
+    font-size: 1.2rem;   /* even smaller font */
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+  .search-box button {
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+}
+</style>
+
+<div class="search-sticky-wrapper">
+  <div class="search-container">
+    <form method="get" action="/listings/search" class="search-box d-flex shadow rounded-pill">
+       <div class="d-flex w-100 overflow-hidden rounded-pill">
+              <input type="text" name="query" class="form-control border-0 rounded-0 ps-4" placeholder="Anywhere" value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>">
+              <!-- <input type="text" class="form-control border-0 border-start rounded-0 ps-4" placeholder="Any week">
+              <input type="number" name="guests" class="form-control border-0 border-start rounded-0 ps-4" placeholder="Add guests"> -->
+              <button class="btn btn-danger px-3 d-flex align-items-center">
+                     <i class="fas fa-search text-white"></i>
+              </button>
+       </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const input = document.querySelector(".search-box input");
+  const texts = [
+    "Search your favourite place",
+    "Find destinations you love",
+    "Discover hotels and stays"
+  ];
+
+  let i = 0, j = 0, currentText = "", isDeleting = false, typingInterval;
+
+  function type() {
+    if (i >= texts.length) i = 0;
+    currentText = texts[i];
+
+    if (!isDeleting) {
+      input.setAttribute("placeholder", currentText.substring(0, j + 1));
+      j++;
+      if (j === currentText.length) {
+        isDeleting = true;
+        setTimeout(type, 1500); // pause before deleting
+        return;
+      }
+    } else {
+      input.setAttribute("placeholder", currentText.substring(0, j - 1));
+      j--;
+      if (j === 0) {
+        isDeleting = false;
+        i++;
+      }
+    }
+    typingInterval = setTimeout(type, isDeleting ? 50 : 100);
+  }
+
+  // Start typing effect only if input is empty
+  if (input.value.trim() === "") {
+    type();
+  }
+
+  // Stop typing effect when focused
+  input.addEventListener("focus", () => {
+    clearTimeout(typingInterval);
+    input.setAttribute("placeholder", "");
+  });
+
+  // Resume effect on blur ONLY if input is empty
+  input.addEventListener("blur", () => {
+    if (input.value.trim() === "") {
+      i = 0; j = 0; isDeleting = false;
+      type();
+    }
+  });
+</script>

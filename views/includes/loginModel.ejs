@@ -1,0 +1,64 @@
+<!-- Beautiful Ekvana Login Modal -->
+<style>
+  .form-control:focus {
+    box-shadow: none;
+    border-color: #FF5F6D;
+  }
+
+  .modal-content {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  }
+</style>
+
+
+<div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 overflow-hidden rounded-4" style="max-width: 380px; margin: auto;">
+
+      <!-- Header with Gradient -->
+      <div class="text-white text-center py-3 px-3" 
+           style="background: linear-gradient(to right, #FF5F6D, #FFC371); border-top-left-radius: 1rem; border-top-right-radius: 1rem;">
+        <h5 class="m-0 fw-bold">Welcome to Ekvana</h5>
+        <small class="text-light">Login to continue</small>
+      </div>
+
+      <div id="loginError" class="text-danger text-center mt-2" style="display: none;"></div>
+
+      <!-- Form -->
+      <form id="loginForm" method="POST" action="/login" class="bg-white px-4 py-4">
+        <div class="mb-3">
+          <label class="form-label text-muted">Username</label>
+          <input type="text" name="username" class="form-control border-bottom rounded-0 shadow-none" required>
+        </div>
+        <div class="mb-4">
+          <label class="form-label text-muted">Password</label>
+          <input type="password" name="password" class="form-control border-bottom rounded-0 shadow-none" required>
+        </div>
+
+        <!-- Submit arrow button -->
+        <div class="text-center">
+          <button type="submit" 
+                  class="btn btn-lg rounded-circle" 
+                  style="background: #FF5F6D; color: white; width: 60px; height: 60px;">
+            <i class="fa fa-arrow-right"></i>
+          </button>
+        </div>
+
+          <!-- Sign up prompt -->
+        <div class="text-center mt-4">
+              <small class="text-muted">Don't have an account?</small>
+              <br>
+              <a href="#" class="text-decoration-none fw-semibold" 
+              style="color: #FF5F6D;" 
+              data-bs-toggle="modal" 
+              data-bs-target="#signupModal" 
+              data-bs-dismiss="modal">Sign up</a>
+        </div>
+
+      </form>
+
+      
+
+    </div>
+  </div>
+</div>

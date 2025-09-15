@@ -1,0 +1,218 @@
+<% layout("/layouts/boilarplate") %>
+
+<style>
+       .star-rating {
+  direction: rtl;
+  display: inline-flex;
+}
+
+.star-rating input[type="radio"] {
+  display: none;
+}
+
+.star-rating label {
+  font-size: 2rem;
+  color: #ccc;
+  cursor: pointer;
+  transition: color 0.2s ease-in-out;
+}
+
+.star-rating input[type="radio"]:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+  color: #ffc107; /* Bootstrap warning yellow */
+}
+
+/* Default (desktop) */
+.map-container {
+  height: 500px;
+  border-radius: 8px;
+  margin: 0 40px;  /* wide spacing */
+  padding: 40px;   /* padding around */
+}
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .map-container {
+    height: 300px;      /* reduce height */
+    margin: 0 10px;     /* less margin */
+    padding: 10px;      /* less padding */
+    width: 100%;        /* full width */
+  }
+  .guest-room-bed-wish{
+       color: gray;
+       font-size: small;
+  }
+}
+
+.remove-btn{
+        background-color: #fe424d;
+}
+
+</style>
+
+<body>
+       <div class="container-fluid">
+       <div class="row mt-4">
+       <div class="col-12 px-4" >
+       <h3><%= listing.Title %></h3>
+
+       <div class="card show-card listing-card">
+              
+              <!-- image grid view -->
+              <%- include("../includes/imageGrid.ejs") %>
+
+              <div class="card-body">
+                   
+              <% if (listing.Owner) { %>
+              <p class="card-text"><i>Owned by: <%= listing.Owner.name %></i></p>
+              <% } else { %>
+              <p class="card-text"><i>Owned by: </i>Unknown</p>
+              <% } %>
+                     <div class="d-flex justify-content-between align-items-center">
+                            <p class="card-text guest-room-bed-wish mb-0"><b>2 Guests - 1 Room - 1 Bed - 1 Bathroom</b></p>
+  
+                            <% if (currentUser) { %>
+                            <!-- Heart Icon Wishlist Button -->
+                            <button 
+                                   class="wishlist-btn border-0 bg-transparent ms-3"
+                                   data-hotel-id="<%= listing._id %>">
+                                   <i class="fa <%= wishlist.includes(listing._id.toString()) 
+                                          ? 'fa-solid fa-heart fa-2x text-danger' 
+                                          : 'fa-regular fa-heart' %>"></i>
+                            </button>
+                             <% } else { %>
+                            <!-- Not logged in → open login modal -->
+                            <button 
+                            class="btn btn-outline-danger btn-sm ms-3" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#loginModal">
+                            <i class="fa-regular fa-heart"></i> Wishlist
+                            </button>
+                            <% } %>
+                     </div>
+
+                     <hr>
+                     <div class="hotel-details mt-4 p-3 rounded shadow-sm bg-light">
+  <h4 class="mb-3">Hotel Details</h4>
+  <p class="mb-3"><%= listing.Description %></p>
+
+  <div class="row">
+    <!-- Column 1 -->
+    <div class="col-md-6 mb-2">
+      <p><i class="fa-solid fa-tags me-2 text-primary"></i>
+        <strong>Categories:</strong> <%= listing.Categories.join(", ") %>
+      </p>
+      <p><i class="fa-solid fa-money-bill-wave me-2 text-success"></i>
+        <strong>Price:</strong> <%= formatINR(listing.Price) %> / Night
+      </p>
+    </div>
+
+    <!-- Column 2 -->
+    <div class="col-md-6 mb-2">
+      <p><i class="fa-solid fa-location-dot me-2 text-danger"></i>
+        <%= listing.Location %>, <%= listing.Country %>
+      </p>
+      <p><i class="fa-solid fa-phone me-2 text-info"></i>
+        <strong>Service 24x7:</strong> 9876543210
+      </p>
+    </div>
+  </div>
+</div>
+
+                     <hr>
+                     <div class="hotel-offers mt-4 p-3 rounded shadow-sm bg-light">
+  <h4 class="mb-3">Our Offerings</h4>
+  <div class="row">
+    <!-- Column 1 -->
+    <div class="col-md-6 mb-2">
+      <p><i class="fa-solid fa-briefcase me-2 text-primary"></i> Dedicated Workspace</p>
+      <p><i class="fa-solid fa-car-side me-2 text-success"></i> Free Parking on Premises</p>
+      <p><i class="fa-solid fa-wifi me-2 text-info"></i> Free Wi-Fi</p>
+    </div>
+    <!-- Column 2 -->
+    <div class="col-md-6 mb-2">
+      <p><i class="fa-solid fa-bath me-2 text-secondary"></i> Bathroom & Laundry Essentials</p>
+      <p><i class="fa-solid fa-fan me-2 text-warning"></i> Central Air Conditioning</p>
+      <p><i class="fa-solid fa-music me-2 text-danger"></i> Entertainment Space</p>
+    </div>
+  </div>
+</div>
+
+              </div>
+              <br>
+
+       <br>
+
+        <% if(currentUser && currentUser._id.equals(listing.Owner._id)){ %>
+       <div class="btns">
+              <a href="/listings/<%=listing._id %>/edit" class="btn btn-dark ">Edit Property</a>
+
+              <form method="post" action="/listings/<%=listing._id %>?_method=DELETE">
+                     <button class="btn remove-btn ">Remove Property</button>
+              </form>
+       </div>
+       <%}%>
+
+       <hr>
+</div>
+
+<%- include("bookingForm") %>
+
+<!-- <p>Maplocation: <%= JSON.stringify(listing.Maplocation) %></p> -->
+
+<% if (listing.Maplocation && listing.Maplocation.coordinates && listing.Maplocation.coordinates.length === 2) { %>
+  <div class="hotel-map mt-4 p-3 rounded shadow-sm bg-light">
+    <div class="card-body">
+      <h4 class="card-title mb-3">
+         Location on Map
+      </h4>
+      <div class="map-section rounded" style="overflow: hidden;">
+        <div id="map" class="map-container" style="height: 350px; border-radius: 12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const coordinates = <%- JSON.stringify(listing.Maplocation.coordinates) %>; // [lng, lat]
+
+      const map = new maplibregl.Map({
+        container: 'map',
+        style: `https://api.maptiler.com/maps/streets-v2/style.json?key=kGr2Mzp0yS48HNyPS6ZG`,
+        center: coordinates,
+        zoom: 13
+      });
+
+      // Add navigation controls (zoom in/out)
+      map.addControl(new maplibregl.NavigationControl(), 'top-right');
+
+      // Create a custom red marker element
+      const el = document.createElement('div');
+      el.style.backgroundImage = 'url("https://cdn-icons-png.flaticon.com/512/684/684908.png")'; // red pin icon
+      el.style.width = '35px';
+      el.style.height = '35px';
+      el.style.backgroundSize = 'cover';
+      el.style.cursor = 'pointer';
+
+      // Add custom marker at the hotel coordinates
+      new maplibregl.Marker({ element: el })
+        .setLngLat(coordinates)
+        .addTo(map);
+    });
+  </script>
+<% } %>
+
+
+
+<%- include("../includes/reviewSection") %>
+
+
+
+
+
+</div>
+
+
+
+</body>

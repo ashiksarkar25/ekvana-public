@@ -1,0 +1,25 @@
+<% if(success && success.length){ %>
+<DIV class="alert alert-success alert-dismissible fade show col-6 offset-3 flash-message" role="alert" > 
+       <%= success %> 
+<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</DIV>
+
+ <%}%>
+
+ <% if(error && error.length){ %>
+<DIV class="alert alert-danger alert-dismissible fade show col-6 offset-3 flash-message" role="alert" >
+        <%= error %> 
+<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</DIV>
+
+ <%}%>
+
+ <script>
+  // Auto hide flash messages after 2 seconds
+  setTimeout(() => {
+    document.querySelectorAll(".flash-message").forEach(msg => {
+      msg.classList.remove("show"); // Bootstrap fade out
+      setTimeout(() => msg.remove(), 500); // Remove completely after fade
+    });
+  }, 2000);
+</script>
